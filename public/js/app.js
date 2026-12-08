@@ -2,7 +2,10 @@ const PASOS = window.COMPONENTES.PASOS;
 
 const cv = document.getElementById("c"),
   R = new THREE.WebGLRenderer({ canvas: cv, antialias: true });
-R.setPixelRatio(Math.min(devicePixelRatio, innerWidth < 700 ? 1.5 : 2));
+// Celulares y tablets: menos píxeles y sin resplandor; se ve nítido y corre fluido.
+window.ES_MOVIL =
+  matchMedia("(pointer: coarse)").matches || Math.min(innerWidth, innerHeight) < 700;
+R.setPixelRatio(Math.min(devicePixelRatio, window.ES_MOVIL ? 1.25 : 1.75));
 const S = new THREE.Scene();
 S.background = new THREE.Color(0x04060b);
 S.fog = new THREE.Fog(0x04060b, 35, 80);
@@ -1445,15 +1448,21 @@ function actualizarLucesTorre() {
     rgbOn && cur >= 3 && (!window.COMPONENTES.GAMA || window.COMPONENTES.GAMA === "alta");
   // En gama media y baja no hay luces RGB: se usa una luz blanca suave para ver el interior.
   const eco = window.COMPONENTES.GAMA && window.COMPONENTES.GAMA !== "alta";
+  // Las luces nunca se ocultan: cambiar cuántas hay obliga a recompilar todos los
+  // shaders y la pantalla se congela. Se apagan con intensidad 0.
   lucesTorre.forEach((luz, i) => {
     if (!luz.userData.colorRGB) luz.userData.colorRGB = luz.color.clone();
+    if (luz.userData.intensidad === undefined) luz.userData.intensidad = luz.intensity;
+    luz.visible = true;
+    let prendida;
     if (eco) {
       luz.color.set(0xfff4e8);
-      luz.visible = cur >= 1 && i === 0;
+      prendida = cur >= 1 && i === 0;
     } else {
       luz.color.copy(luz.userData.colorRGB);
-      luz.visible = encendidas;
+      prendida = encendidas;
     }
+    luz.intensity = prendida ? luz.userData.intensidad : 0;
   });
 }
 function reset() {
@@ -1629,7 +1638,8 @@ document.getElementById("rgb").onclick = (e) => {
   actualizarLucesTorre();
   panelRGB.visible = rgbOn;
   haloRGB.visible = rgbOn;
-  luzBarra.visible = rgbOn;
+  if (luzBarra.userData.intensidad === undefined) luzBarra.userData.intensidad = luzBarra.intensity;
+  luzBarra.intensity = rgbOn ? luzBarra.userData.intensidad : 0;
   bloom.strength = rgbOn ? 0.45 : 0;
   e.currentTarget.textContent = rgbOn ? "Sí" : "No";
   e.currentTarget.classList.toggle("on", rgbOn);

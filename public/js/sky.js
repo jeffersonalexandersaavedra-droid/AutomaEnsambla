@@ -405,10 +405,11 @@
     state.position.y = clamp(y, 0, maxY);
     skySticker.style.transform =
       "translate(" + state.position.x + "px, " + state.position.y + "px)";
-    // Si AUPER está cerca del borde derecho, el globo se abre hacia la izquierda.
+    // Si a la derecha no cabe el globo y a la izquierda hay más espacio, se abre hacia la izquierda.
+    const espacioDerecha = window.innerWidth - state.position.x - 120;
     skySticker.classList.toggle(
       "izquierda",
-      state.position.x > window.innerWidth - 440,
+      espacioDerecha < 300 && state.position.x - 120 > espacioDerecha,
     );
     writeStorage("auper.posicion", {
       x: state.position.x / Math.max(window.innerWidth, 1),
@@ -432,8 +433,10 @@
   }
 
   function resetPosition() {
-    const x = clamp(window.innerWidth * 0.245, 0, Math.max(0, window.innerWidth - 140));
-    const y = clamp(window.innerHeight * 0.6, 0, Math.max(0, window.innerHeight - 140));
+    // En celular AUPER va pegado a la izquierda y su globo usa el ancho libre.
+    const movil = window.innerWidth < 700;
+    const x = movil ? 4 : clamp(window.innerWidth * 0.245, 0, Math.max(0, window.innerWidth - 140));
+    const y = clamp(window.innerHeight * (movil ? 0.3 : 0.6), 0, Math.max(0, window.innerHeight - 140));
     setPosition(x, y);
   }
 
@@ -671,7 +674,9 @@
     const texto = (infoEl.textContent || "").replace(/\s+/g, " ").trim();
     if (!texto || /listo para empezar/i.test(texto)) return ES_LAPTOP ? "lap-bienvenida" : "bienvenida";
     if (/colocada correctamente|encajó/i.test(texto)) return "encajo";
-    if (ES_LAPTOP) return claveLaptop(texto.toLowerCase());
+    // En la laptop se decide por el título del paso (el texto incluye pasos detallados).
+    if (ES_LAPTOP)
+      return claveLaptop(((document.querySelector("#info-content b") || {}).textContent || texto).toLowerCase());
     const paso = getCurrentStep();
     if (paso && paso.end) return "final";
     if (paso && paso.voz && MENSAJES[paso.voz]) return paso.voz;
@@ -733,7 +738,7 @@
   }
 
   function handleMessageFromInfo() {
-    if (window.introAbierta) return;
+    if (window.introAbierta || !state.saludo) return;
     const key = claveActual();
     const text = MENSAJES[key];
     const messageKey = key + "::" + text;
@@ -747,6 +752,7 @@
   let lastMessageKey = "";
 
   function triggerIntro() {
+    state.saludo = true;
     const clave = ES_LAPTOP ? "lap-bienvenida" : "bienvenida";
     const text = MENSAJES[clave] || AUPER_INTRO;
     lastMessageKey = clave + "::" + text;
@@ -1122,7 +1128,12 @@
       }
     }
 
+    let ultimoCuadro = 0;
     function draw(time) {
+      window.requestAnimationFrame(draw);
+      // 20 cuadros por segundo bastan para la carita; nada si está oculta
+      if (time - ultimoCuadro < 50 || state.hidden || document.hidden) return;
+      ultimoCuadro = time;
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       if (imageLoaded) {
         ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
@@ -1130,7 +1141,6 @@
         drawFallback();
       }
       drawExpression(time);
-      window.requestAnimationFrame(draw);
     }
 
     window.requestAnimationFrame(draw);
@@ -1263,10 +1273,18 @@
     subtitulos: () => state.subtitles,
   };
 
-  // AUPER no habla mientras se ve la portada: empieza cuando eliges PC o laptop.
+  // AUPER no habla mientras se ve la portada ni mientras se leen las instrucciones:
+  // saluda recién cuando se cierra la ventana «¿Cómo se usa?».
+  function saludarDespuesDeAyuda() {
+    if (document.querySelector("#mod .guia") || window.ayudaPendiente) {
+      window.addEventListener("ayuda-cerrada", triggerIntro, { once: true });
+    } else {
+      triggerIntro();
+    }
+  }
   if (window.introAbierta) {
-    window.addEventListener("intro-cerrada", triggerIntro, { once: true });
+    window.addEventListener("intro-cerrada", () => setTimeout(saludarDespuesDeAyuda, 200), { once: true });
   } else {
-    triggerIntro();
+    setTimeout(saludarDespuesDeAyuda, 600);
   }
 })();

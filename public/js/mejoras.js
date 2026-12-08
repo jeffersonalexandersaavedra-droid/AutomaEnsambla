@@ -31,6 +31,7 @@
   }
   function cerrar() {
     if (md && md.querySelector(".auper-quiz") && window.SKY && window.SKY.callar) window.SKY.callar();
+    if (md && md.querySelector(".guia")) setTimeout(() => dispatchEvent(new Event("ayuda-cerrada")), 0);
     if (md) {
       md.remove();
       md = null;

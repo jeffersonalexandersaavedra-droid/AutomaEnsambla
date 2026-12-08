@@ -74,3 +74,14 @@
   });
   window.addEventListener("auper-voz", (e) => pintarVoz(e.detail));
 })();
+
+// En celulares el menú de pasos empieza plegado para que se vea la PC.
+(() => {
+  if (window.innerWidth >= 700) return;
+  const panel = document.getElementById("panel");
+  const boton = document.getElementById("panel-toggle");
+  if (!panel || !boton || panel.classList.contains("min")) return;
+  panel.classList.add("min");
+  boton.textContent = "⌄";
+  boton.setAttribute("aria-expanded", "false");
+})();

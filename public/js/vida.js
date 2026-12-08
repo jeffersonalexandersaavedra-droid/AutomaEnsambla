@@ -207,7 +207,7 @@
         P.ram.traverse((m) => {
           if (hay || !m.isMesh || !m.visible) return;
           const pos = m.geometry.attributes.position;
-          const paso = Math.max(1, Math.floor(pos.count / 400));
+          const paso = Math.max(1, Math.floor(pos.count / 150));
           for (let i = 0; i < pos.count && !hay; i += paso) {
             v.fromBufferAttribute(pos, i).applyMatrix4(m.matrixWorld).applyMatrix4(inv);
             if (Math.abs(v.x - xr) < 0.05) hay = true;
@@ -264,7 +264,7 @@
   let indiceFinal = -1;
   function tubo(puntos, radio) {
     const curva = new THREE.CatmullRomCurve3(puntos, false, "catmullrom", 0.2);
-    const geo = new THREE.TubeGeometry(curva, 90, radio, 8, false);
+    const geo = new THREE.TubeGeometry(curva, 48, radio, 6, false);
     const m = new THREE.Mesh(geo, matCable);
     m.userData.total = geo.index.count;
     return m;
@@ -366,6 +366,77 @@
       }
       rotores.push(m);
     });
+  }
+
+  // ---------- precompilar shaders ----------
+  // La primera vez que aparece un material nuevo, la GPU tiene que compilar su shader y
+  // la pantalla se congela un instante. Se compilan todos de antemano (con todo visible
+  // un momento), mientras se ve la portada o justo después de cambiar de gama.
+  const muestras = new THREE.Group();
+  [matMetal, matOscuro, matCable, matConector, matSeguro].forEach((m) =>
+    muestras.add(new THREE.Mesh(new THREE.BoxGeometry(0.01, 0.01, 0.01), m)),
+  );
+  function precompilar() {
+    if (typeof R === "undefined" || typeof cam === "undefined") return;
+    const ocultos = [];
+    raiz.add(muestras);
+    S.traverse((o) => {
+      if (!o.visible) {
+        ocultos.push(o);
+        o.visible = true;
+      }
+    });
+    try {
+      R.compile(S, cam);
+    } catch (e) {
+      console.warn("precompilar", e);
+    }
+    // Además se dibuja todo una vez en una imagen pequeña fuera de pantalla: así la GPU
+    // sube de antemano la geometría y las texturas de cada pieza (si no, lo hace la primera
+    // vez que la pieza aparece y la pantalla da un tirón).
+    try {
+      const sinRecorte = [];
+      S.traverse((o) => {
+        if (o.isMesh && o.frustumCulled) {
+          sinRecorte.push(o);
+          o.frustumCulled = false;
+        }
+      });
+      const destino = new THREE.WebGLRenderTarget(32, 32);
+      const previo = R.getRenderTarget();
+      R.setRenderTarget(destino);
+      R.render(S, cam);
+      R.setRenderTarget(previo);
+      destino.dispose();
+      sinRecorte.forEach((o) => (o.frustumCulled = true));
+    } catch (e) {}
+    ocultos.forEach((o) => (o.visible = false));
+    raiz.remove(muestras);
+    // un cuadro normal de prueba compila también los pasos del resplandor (bloom)
+    try {
+      if (typeof comp !== "undefined" && typeof bloom !== "undefined") {
+        const antes = bloom.enabled;
+        bloom.enabled = true;
+        comp.render();
+        bloom.enabled = antes;
+      }
+    } catch (e) {}
+  }
+  let precompilarPendiente = 0;
+  window.precompilarEscena = (espera = 60) => {
+    clearTimeout(precompilarPendiente);
+    precompilarPendiente = setTimeout(precompilar, espera);
+  };
+  window.precompilarEscena(300);
+  addEventListener("aula-lista", () => window.precompilarEscena(50));
+  if (window.cambiarPiezasGama && !window.cambiarPiezasGama.conPrecompilado) {
+    const original = window.cambiarPiezasGama;
+    window.cambiarPiezasGama = async (...args) => {
+      const r = await original(...args);
+      window.precompilarEscena(30);
+      return r;
+    };
+    window.cambiarPiezasGama.conPrecompilado = true;
   }
 
   // ---------- bucle ----------

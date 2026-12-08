@@ -4,6 +4,14 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Simulador de ensamblaje 3D · Laptop</title>
+    <link rel="icon" type="image/png" sizes="64x64" href="../../images/favicon-64.png" />
+    <meta name="theme-color" content="#ff6a00" />
+    <script>
+      // Rutas y estado compartidos con la página de la PC
+      window.RAIZ_SIMULADOR = "../../";
+      window.VERSION_SIMULADOR = "2026-12-08-6";
+      window.ayudaPendiente = true; // AUPER saluda cuando se cierra la ayuda
+    </script>
     <style>
       * {
         box-sizing: border-box;
@@ -450,7 +458,7 @@
       </button>
     </nav>
 
-    <script src="../../js/three.min.js"></script>
+    <script src="../../js/three.min.js?v=2026-12-08-6"></script>
     <script src="js/OrbitControls.js"></script>
     <script src="js/CopyShader.js"></script>
     <script src="js/LuminosityHighPassShader.js"></script>
@@ -459,8 +467,10 @@
     <script src="js/ShaderPass.js"></script>
     <script src="js/RenderPass.js"></script>
     <script src="js/UnrealBloomPass.js"></script>
-    <script src="../../images/facultad-data.js"></script>
-    <script src="../../js/sky.js"></script>
+    <script src="../../images/facultad-data.js?v=2026-12-08-6"></script>
+    <script src="../../js/figuras.js?v=2026-12-08-6"></script>
+    <script src="../../js/quiz-datos.js?v=2026-12-08-6"></script>
+    <script src="../../js/sky.js?v=2026-12-08-6"></script>
     <script>
       // ================= 1. PASOS DEL ENSAMBLAJE =================
       // id = nombre de la pieza | c = cámara [x,y,z, mira-x,mira-y,mira-z]
@@ -538,7 +548,7 @@
       // ================= 2. ESCENA =================
       const cv = document.getElementById("c"),
         R = new THREE.WebGLRenderer({ canvas: cv, antialias: true });
-      R.setPixelRatio(Math.min(devicePixelRatio, 2));
+      R.setPixelRatio(Math.min(devicePixelRatio, matchMedia("(pointer: coarse)").matches || Math.min(innerWidth, innerHeight) < 700 ? 1.25 : 1.75));
       const S = new THREE.Scene();
       S.background = new THREE.Color(0x04060b);
       const cam = new THREE.PerspectiveCamera(42, 1, 0.1, 200);
@@ -1679,10 +1689,15 @@
           tm = clk.elapsedTime;
         Object.values(P).forEach((g) => {
           if (g.userData.t < 1) {
-            g.userData.t = Math.min(1, g.userData.t + dt / 0.9);
-            g.position
-              .copy(g.userData.to)
-              .addScaledVector(EX, 1 - ease(g.userData.t));
+            // 1) llega flotando hasta quedar sobre su lugar; 2) baja despacio y encaja
+            g.userData.t = Math.min(1, g.userData.t + dt / 1.3);
+            const k = g.userData.t;
+            const alto =
+              k < 0.55
+                ? 0.9 + (EX.y - 0.9) * (1 - ease(k / 0.55))
+                : 0.9 * (1 - (((k - 0.55) / 0.45) ** 2 * (3 - 2 * ((k - 0.55) / 0.45))));
+            g.position.copy(g.userData.to);
+            g.position.y += alto;
           }
         });
         if (trans < 1) {
@@ -1900,5 +1915,6 @@
       ir(-1);
       P.base.visible = true;
     </script>
-  </body>
+      <script src="../../js/laptop-extra.js?v=2026-12-08-6"></script>
+</body>
 </html>

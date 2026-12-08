@@ -1,7 +1,7 @@
 // Arranque: carga los scripts en orden, luego los modelos 3D comprimidos y al final el resto.
 (function () {
   // Versión de los archivos: al cambiarla, el navegador descarga todo de nuevo (evita copias viejas en caché).
-  const VERSION = "2026-12-08-5";
+  const VERSION = "2026-12-08-6";
   window.VERSION_SIMULADOR = VERSION;
   const conVersion = (ruta) => ruta + (ruta.includes("?") ? "&" : "?") + "v=" + VERSION;
   const pantallaCarga = document.getElementById("carga");

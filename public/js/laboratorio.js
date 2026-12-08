@@ -19,14 +19,31 @@
     });
     if (m.map) m.map.anisotropy = Math.min(8, R.capabilities.getMaxAnisotropy());
   };
+  // Ruta base (la página de la laptop está dos carpetas más adentro).
+  const RAIZ = window.RAIZ_SIMULADOR || "";
+  // El aula se carga de a poco: recién cuando se cierra la portada y mientras se leen
+  // las instrucciones, así la página arranca rápido y sin trabas.
+  const pendientes = [];
+  let puedeCargar = !window.introAbierta;
+  if (!puedeCargar)
+    addEventListener("intro-cerrada", () => {
+      setTimeout(() => {
+        puedeCargar = true;
+        pendientes.splice(0).forEach((f, i) => setTimeout(f, i * 400));
+      }, 350);
+    }, { once: true });
   const cargarGLB = (url, alCargar) => {
+    if (!puedeCargar) {
+      pendientes.push(() => cargarGLB(url, alCargar));
+      return;
+    }
     if (!THREE.GLTFLoader) return;
     const loader = new THREE.GLTFLoader();
     if (window.MeshoptDecoder) loader.setMeshoptDecoder(window.MeshoptDecoder);
     loader.load(url, alCargar, undefined, () => console.warn("No se pudo cargar " + url));
   };
 
-  cargarGLB("models/aula.glb?v=" + (window.VERSION_SIMULADOR || "1"), (gltf) => {
+  cargarGLB(RAIZ + "models/aula.glb?v=" + (window.VERSION_SIMULADOR || "1"), (gltf) => {
     const aula = gltf.scene;
     aula.traverse((o) => {
       if (!o.isMesh) return;
@@ -59,6 +76,7 @@
     });
     root.add(aula);
     decorarParedTrasera();
+    dispatchEvent(new Event("aula-lista"));
   });
 
   // Pared del fondo del aula (detrás de los alumnos): antes era un muro blanco liso
@@ -127,7 +145,7 @@
       g.drawImage(logo, 90 + (400 - ancho) / 2, (614 - alto) / 2, ancho, alto);
       letrero.needsUpdate = true;
     };
-    logo.src = "images/ua-simbolo.png";
+    logo.src = RAIZ + "images/ua-simbolo.png";
 
     // periódico mural de corcho con avisos
     const mural = lienzo(1024, 640, (g, w, h) => {
@@ -168,9 +186,12 @@
 
     // reloj de pared con la hora real
     const reloj = lienzo(512, 512, () => {});
+    reloj.image.width = reloj.image.height = 256;
+    reloj.image.getContext("2d").scale(0.5, 0.5);
     const dibujarReloj = () => {
       const g = reloj.image.getContext("2d");
       const ahora = new Date();
+      g.setTransform(0.5, 0, 0, 0.5, 0, 0);
       g.clearRect(0, 0, 512, 512);
       g.fillStyle = "#1d2433";
       g.beginPath();
@@ -231,8 +252,13 @@
   auper.userData.decorativoLaboratorio = true;
   root.add(auper);
   {
+    const luz = new THREE.PointLight(0xff7a1a, 0.45, 8, 2);
+    luz.position.set(0, 2.5, 2);
+    auper.add(luz);
+  }
+  {
     cargarGLB(
-      "models/auper.glb?v=" + (window.VERSION_SIMULADOR || "1"),
+      RAIZ + "models/auper.glb?v=" + (window.VERSION_SIMULADOR || "1"),
       (gltf) => {
         const modelo = gltf.scene;
         modelo.scale.setScalar(2.4);
@@ -249,14 +275,13 @@
           }
         });
         auper.add(modelo);
-        const luz = new THREE.PointLight(0xff7a1a, 0.45, 8, 2);
-        luz.position.set(0, 2.5, 2);
-        auper.add(luz);
+        dispatchEvent(new Event("aula-lista"));
         // Cara en la pantalla del visor: ojos que parpadean y miran, boca que habla.
         const cara = document.createElement("canvas");
-        cara.width = 512;
-        cara.height = 340;
+        cara.width = 256;
+        cara.height = 170;
         const gc = cara.getContext("2d");
+        gc.scale(0.5, 0.5);
         const texCara = new THREE.CanvasTexture(cara);
         texCara.encoding = THREE.LinearEncoding;
         const pantalla = new THREE.Mesh(
@@ -273,6 +298,7 @@
         let feliz = 0;
         let saltoHasta = 0;
         const dibujarCara = (t, habla) => {
+          gc.setTransform(0.5, 0, 0, 0.5, 0, 0);
           gc.clearRect(0, 0, 512, 340);
           gc.fillStyle = "#0b1020";
           gc.beginPath();
@@ -288,8 +314,6 @@
           const ox = ojos.mirarX * 22;
           const oy = ojos.mirarY * 14;
           gc.fillStyle = "#ff7a1a";
-          gc.shadowColor = "#ff7a1a";
-          gc.shadowBlur = 30;
           [176, 336].forEach((x) => {
             const alto = 92 * ojos.abiertos;
             if (feliz > 0.5) {
@@ -321,7 +345,6 @@
             gc.arc(256 + ox * 0.5, 226, 44, Math.PI * 0.2, Math.PI * 0.8);
             gc.stroke();
           }
-          gc.shadowBlur = 0;
           texCara.needsUpdate = true;
         };
 
@@ -370,8 +393,8 @@
           if (anillo && anillo.material.emissive) {
             anillo.material.emissiveIntensity = 0.45 + (habla ? 0.35 : 0.15) * (0.5 + 0.5 * Math.sin(t * (habla ? 9 : 2.5)));
           }
-          // la cara se redibuja ~30 veces por segundo
-          if (t - ultimoDibujo > 0.033) {
+          // la cara se redibuja ~15 veces por segundo y solo si la cámara está cerca
+          if (t - ultimoDibujo > 0.066 && cam.position.distanceToSquared(auper.position) < 3600) {
             ultimoDibujo = t;
             dibujarCara(t, habla);
           }
@@ -389,12 +412,13 @@
     scene.background = visible ? new THREE.Color(FONDO) : backgroundOriginal;
     scene.fog = visible ? new THREE.Fog(FONDO, 70, 160) : fogOriginal;
     const button = document.getElementById("laboratorio-toggle");
+    if (!button) return;
     button.setAttribute("aria-pressed", String(visible));
     button.textContent = visible ? "Sí" : "No";
   };
-  document
-    .getElementById("laboratorio-toggle")
-    .addEventListener("click", () => {
+  const botonLab = document.getElementById("laboratorio-toggle");
+  if (botonLab)
+    botonLab.addEventListener("click", () => {
       window.setLaboratorioVisible(!root.visible);
     });
 })();

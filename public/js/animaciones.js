@@ -1,20 +1,26 @@
-// Si el equipo va lento (menos de ~35 cuadros por segundo), baja la resolución para que siga fluido.
+// Calidad automática: si el equipo va lento, primero se apaga el resplandor y luego se
+// baja la resolución de a poco (hasta 0.75). Así corre fluido en celulares y PCs modestas.
 let muestrasFps = 0,
   tiempoFps = 0,
-  calidadReducida = false;
+  nivelCalidad = 0;
+const sinResplandor = () => window.ES_MOVIL || nivelCalidad >= 1;
 function calidadAdaptable(dt) {
-  if (calidadReducida || !dt) return;
+  if (!dt || document.hidden) return;
   muestrasFps++;
   tiempoFps += dt;
-  if (tiempoFps < 3) return;
+  if (tiempoFps < 2.5) return;
   const fps = muestrasFps / tiempoFps;
   muestrasFps = 0;
   tiempoFps = 0;
-  if (fps < 35) {
-    calidadReducida = true;
-    R.setPixelRatio(1);
-    comp.setPixelRatio ? comp.setPixelRatio(1) : null;
-    dispatchEvent(new Event("resize"));
+  if (fps >= 42 || nivelCalidad >= 4) return;
+  nivelCalidad++;
+  if (nivelCalidad >= 2) {
+    const actual = R.getPixelRatio();
+    const nuevo = Math.max(0.75, actual - 0.25);
+    if (nuevo < actual) {
+      R.setPixelRatio(nuevo);
+      dispatchEvent(new Event("resize"));
+    }
   }
 }
 
@@ -87,6 +93,8 @@ function iniciarCicloAnimacion() {
     if (piezaActivaHelper) piezaActivaHelper.update();
     // Mientras la portada tapa la escena no se dibuja nada: ahorra GPU y batería.
     if (window.introAbierta) return;
+    // Sin luces RGB el resplandor no aporta: se salta ese paso y la GPU trabaja menos.
+    bloom.enabled = bloom.strength > 0.01 && !sinResplandor();
     comp.render();
   })(0);
 }
