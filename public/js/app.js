@@ -9,7 +9,8 @@ R.setPixelRatio(Math.min(devicePixelRatio, window.ES_MOVIL ? 1.25 : 1.75));
 const S = new THREE.Scene();
 S.background = new THREE.Color(0x04060b);
 S.fog = new THREE.Fog(0x04060b, 35, 80);
-const cam = new THREE.PerspectiveCamera(42, 1, 0.1, 200);
+// near 0.5: más precisión de profundidad (evita parpadeos en celulares)
+const cam = new THREE.PerspectiveCamera(42, 1, 0.5, 200);
 const centroCamaraInicio = new THREE.Vector3(-9, 4.6, 0);
 const direccionCamaraInicio = new THREE.Vector3(7, 3, 21).normalize();
 const ctl = new THREE.OrbitControls(cam, cv);

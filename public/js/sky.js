@@ -95,6 +95,18 @@
 
   const STYLE = document.createElement("style");
   STYLE.textContent = `
+    /* Celular: AUPER solo muestra la cabeza (ocupa menos pantalla); tocándola se abre su menú */
+    @media (max-width: 700px) {
+      #sky-sticker { width: 70px !important; height: 62px !important; }
+      #sky-sticker .sky-shell { align-items: flex-start; justify-content: flex-start; }
+      #sky-sticker .sky-figure { width: 64px; height: 58px; overflow: hidden; border-radius: 18px; place-items: start center; background: rgba(28, 17, 9, 0.55); border: 1px solid rgba(255, 138, 31, 0.45); }
+      #sky-sticker .sky-figure canvas { width: 96px; height: 96px; margin-top: -6px; flex: none; }
+      #sky-sticker .auper-mute { left: 44px; top: 36px; width: 26px; height: 26px; }
+      #sky-sticker .sky-bubble { left: 74px; top: 0; width: calc(100vw - 92px); max-width: none; font-size: 12px; padding: 8px 10px; }
+      #sky-sticker.izquierda .sky-bubble { left: 74px; right: auto; }
+      #sky-sticker .sky-menu { left: 0; top: 66px; }
+    }`;
+  STYLE.textContent += `
     :root {
       --sky-accent: #ff8a1f;
       --sky-accent-strong: #ffb066;
@@ -437,7 +449,7 @@
     // En celular AUPER va pegado a la izquierda y su globo usa el ancho libre.
     const movil = window.innerWidth < 700;
     const x = movil ? 4 : clamp(window.innerWidth * 0.245, 0, Math.max(0, window.innerWidth - 140));
-    const y = clamp(window.innerHeight * (movil ? 0.3 : 0.6), 0, Math.max(0, window.innerHeight - 140));
+    const y = movil ? 92 : clamp(window.innerHeight * 0.6, 0, Math.max(0, window.innerHeight - 140));
     setPosition(x, y);
   }
 

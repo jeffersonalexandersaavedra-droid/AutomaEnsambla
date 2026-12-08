@@ -9,7 +9,7 @@
     <script>
       // Rutas y estado compartidos con la página de la PC
       window.RAIZ_SIMULADOR = "../../";
-      window.VERSION_SIMULADOR = "2026-12-08-7";
+      window.VERSION_SIMULADOR = "2026-12-08-8";
       window.ayudaPendiente = true; // AUPER saluda cuando se cierra la ayuda
     </script>
     <style>
@@ -458,7 +458,7 @@
       </button>
     </nav>
 
-    <script src="../../js/three.min.js?v=2026-12-08-7"></script>
+    <script src="../../js/three.min.js?v=2026-12-08-8"></script>
     <script src="js/OrbitControls.js"></script>
     <script src="js/CopyShader.js"></script>
     <script src="js/LuminosityHighPassShader.js"></script>
@@ -467,10 +467,10 @@
     <script src="js/ShaderPass.js"></script>
     <script src="js/RenderPass.js"></script>
     <script src="js/UnrealBloomPass.js"></script>
-    <script src="../../images/facultad-data.js?v=2026-12-08-7"></script>
-    <script src="../../js/figuras.js?v=2026-12-08-7"></script>
-    <script src="../../js/quiz-datos.js?v=2026-12-08-7"></script>
-    <script src="../../js/sky.js?v=2026-12-08-7"></script>
+    <script src="../../images/facultad-data.js?v=2026-12-08-8"></script>
+    <script src="../../js/figuras.js?v=2026-12-08-8"></script>
+    <script src="../../js/quiz-datos.js?v=2026-12-08-8"></script>
+    <script src="../../js/sky.js?v=2026-12-08-8"></script>
     <script>
       // ================= 1. PASOS DEL ENSAMBLAJE =================
       // id = nombre de la pieza | c = cámara [x,y,z, mira-x,mira-y,mira-z]
@@ -551,7 +551,7 @@
       R.setPixelRatio(Math.min(devicePixelRatio, matchMedia("(pointer: coarse)").matches || Math.min(innerWidth, innerHeight) < 700 ? 1.25 : 1.75));
       const S = new THREE.Scene();
       S.background = new THREE.Color(0x04060b);
-      const cam = new THREE.PerspectiveCamera(42, 1, 0.1, 200);
+      const cam = new THREE.PerspectiveCamera(42, 1, 0.5, 200);
       cam.position.set(...VISTA.slice(0, 3));
       const ctl = new THREE.OrbitControls(cam, cv);
       ctl.enableDamping = true;
@@ -1915,6 +1915,6 @@
       ir(-1);
       P.base.visible = true;
     </script>
-      <script src="../../js/laptop-extra.js?v=2026-12-08-7"></script>
+      <script src="../../js/laptop-extra.js?v=2026-12-08-8"></script>
 </body>
 </html>

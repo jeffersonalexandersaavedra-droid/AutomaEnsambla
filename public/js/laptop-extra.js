@@ -49,8 +49,26 @@
     #ajustes .interruptor { min-width: 58px; padding: 6px 10px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.18); background: rgba(255,255,255,0.06); color: #cfc4ba; font-weight: 600; cursor: pointer; }
     #ajustes .interruptor[aria-pressed="true"] { background: #ff6a00; border-color: #ff6a00; color: #fff; }
     #ajustes .ajuste-nota { margin: 6px 0 0; font-size: 0.72rem; opacity: 0.6; }
+    #senales { position: fixed; inset: 0; pointer-events: none; z-index: 20; overflow: hidden; }
+    .senal { position: absolute; left: 0; top: 0; opacity: 0; transition: opacity 0.3s; }
+    .senal.vis { opacity: 1; }
+    .senal-principal { display: flex; flex-direction: column; align-items: center; }
+    .senal-principal .txt { background: #ff6a00; color: #fff; font: 600 13px system-ui, sans-serif; padding: 6px 11px; border-radius: 10px; white-space: nowrap; box-shadow: 0 6px 18px rgba(0,0,0,0.35); }
+    .senal-principal .flecha { width: 0; height: 0; margin-top: 3px; border-left: 11px solid transparent; border-right: 11px solid transparent; border-top: 17px solid #ff6a00; animation: senalRebote 1s ease-in-out infinite; }
+    .senal-mini { display: flex; align-items: center; gap: 6px; }
+    .senal-mini .punto { flex: none; width: 20px; height: 20px; border-radius: 50%; background: #ff6a00; color: #fff; font: 700 11px system-ui, sans-serif; display: grid; place-items: center; border: 2px solid #fff; animation: senalPulso 1.4s ease-out infinite; }
+    .senal-mini .txt { background: rgba(12,16,24,0.92); color: #ffd2ad; font: 600 11.5px system-ui, sans-serif; padding: 3px 8px; border-radius: 7px; border: 1px solid rgba(255,138,31,0.55); white-space: nowrap; }
+    @keyframes senalRebote { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-9px); } }
+    @keyframes senalPulso { 0% { box-shadow: 0 0 0 0 rgba(255,106,0,0.7); } 100% { box-shadow: 0 0 0 11px rgba(255,106,0,0); } }
     @media (max-width: 700px) {
       #info { max-height: 40vh !important; }
+      *, *::before, *::after { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+      #panel, #info, #dock, #ajustes { background-color: rgba(10, 13, 20, 0.95) !important; }
+      #info.aviso-movil .info-panel-header { cursor: pointer; }
+      #info.aviso-movil #info-heading { color: #ffb27a; text-transform: none; letter-spacing: 0; font-weight: 600; animation: avisoMovil 1.6s ease-in-out infinite; }
+      @keyframes avisoMovil { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
+      .senal-principal .txt { font-size: 11.5px; padding: 5px 9px; }
+      .senal-mini .txt { font-size: 10.5px; }
       #ajustes-btn { top: 10px; right: 10px; width: 40px; height: 40px; }
       #ajustes { top: 58px; }
       #mod .card { padding: 16px 14px 12px; }
@@ -331,6 +349,128 @@
     }).observe(info, { childList: true });
   }
 
+  // ---------- celular: la explicación se pliega al pasar de paso ----------
+  (() => {
+    const panelInfo = $("info");
+    const botonInfo = $("info-toggle");
+    const titulo = $("info-heading");
+    if (!panelInfo || !botonInfo || !info) return;
+    const movil = () => innerWidth < 700;
+    const pintar = () => {
+      const plegado = panelInfo.classList.contains("collapsed");
+      if (titulo) titulo.textContent = plegado && movil() ? "Toca aquí para ver cómo se hace" : "Información";
+      panelInfo.classList.toggle("aviso-movil", plegado && movil());
+    };
+    botonInfo.addEventListener("click", () => setTimeout(pintar, 0));
+    const cab = panelInfo.querySelector(".info-panel-header");
+    if (cab)
+      cab.addEventListener("click", (e) => {
+        if (e.target === botonInfo || !panelInfo.classList.contains("collapsed")) return;
+        botonInfo.click();
+      });
+    new MutationObserver(() => {
+      if (movil() && !panelInfo.classList.contains("collapsed")) botonInfo.click();
+    }).observe(info, { childList: true });
+  })();
+
+  // ---------- pantallas verticales (celular): la cámara se aleja para que entre la laptop ----------
+  if (info && typeof c1 !== "undefined") {
+    let ultimo = null;
+    // En vertical se abre un poco el ángulo de la cámara y se aleja poco (así no sale del aula).
+    const ajustarLente = () => {
+      const aspecto = innerWidth / innerHeight;
+      cam.fov = aspecto < 1 ? Math.min(62, 42 / Math.sqrt(aspecto)) : 42;
+      cam.updateProjectionMatrix();
+    };
+    ajustarLente();
+    addEventListener("resize", ajustarLente);
+    const alejar = (destino, centro) => {
+      const aspecto = innerWidth / innerHeight;
+      if (aspecto >= 1) return;
+      const f = Math.min(1.4, 0.95 / Math.sqrt(aspecto));
+      const dir = destino.clone().sub(centro);
+      destino.copy(centro).addScaledVector(dir, f);
+    };
+    new MutationObserver(() => {
+      if (ultimo && c1.p.equals(ultimo)) return; // ya se alejó para este paso
+      alejar(c1.p, c1.t);
+      ultimo = c1.p.clone();
+    }).observe(info, { childList: true });
+    alejar(cam.position, ctl.target);
+    alejar(c1.p, c1.t);
+    ultimo = c1.p.clone();
+  }
+
+  // ---------- señales: flecha a la pieza del paso y puntos en los tornillos ----------
+  const capaSenales = document.createElement("div");
+  capaSenales.id = "senales";
+  document.body.appendChild(capaSenales);
+  let senales = [];
+  let relojSenales = 0;
+  const limpiarSenales = () => {
+    senales.forEach((x) => x.el.remove());
+    senales = [];
+  };
+  function senal(mundo, texto, op = {}) {
+    const el = document.createElement("div");
+    if (op.principal) {
+      el.className = "senal senal-principal";
+      el.innerHTML = '<span class="txt"></span><span class="flecha"></span>';
+      el.firstChild.textContent = texto;
+    } else {
+      el.className = "senal senal-mini";
+      el.innerHTML = '<span class="punto"></span>' + (texto ? '<span class="txt"></span>' : "");
+      el.firstChild.textContent = op.numero || "";
+      if (texto) el.lastChild.textContent = texto;
+    }
+    capaSenales.appendChild(el);
+    senales.push({ el, mundo, desde: relojSenales + (op.retardo || 0), principal: !!op.principal });
+  }
+  const TEXTO = {
+    base: "La base: aquí va todo lo demás",
+    mobo: "La placa va sobre los postes del chasis",
+    cpu: "El procesador va en su zócalo",
+    ram: "Ranuras de la memoria RAM",
+    ssd: "Ranura M.2 del SSD",
+    cool: "Tubos de cobre y ventiladores",
+    bat: "La batería va adelante",
+    deck: "Carcasa con teclado y touchpad",
+    lid: "La pantalla se une por las bisagras",
+  };
+  const v3 = new THREE.Vector3();
+  if (info && typeof PASOS !== "undefined")
+    new MutationObserver(() => {
+      const t = ((info.querySelector("b") || {}).textContent || "").trim();
+      const p = PASOS.find((q) => q.n === t);
+      if (p && senales.length && senales.pasoActual === p.id) return;
+      limpiarSenales();
+      if (!p || !p.id || !P[p.id]) return;
+      senales.pasoActual = p.id;
+      const g = P[p.id];
+      // lugar final de la pieza (puede venir bajando)
+      const caja = new THREE.Box3().setFromObject(g);
+      if (caja.isEmpty()) return;
+      const delta = g.userData.to.clone().sub(g.position);
+      caja.translate(delta);
+      const c = caja.getCenter(new THREE.Vector3());
+      c.y = caja.max.y;
+      senal(c, TEXTO[p.id] || p.n, { principal: true });
+    }).observe(info, { childList: true });
+  function moverSenales() {
+    const w = innerWidth, h = innerHeight;
+    const oculto = typeof galeriaActiva !== "undefined" && galeriaActiva;
+    capaSenales.style.display = oculto ? "none" : "";
+    if (oculto) return;
+    senales.forEach((x) => {
+      v3.copy(x.mundo).project(cam);
+      const dentro = relojSenales >= x.desde && v3.z < 1 && Math.abs(v3.x) < 1.05 && Math.abs(v3.y) < 1.05;
+      x.el.classList.toggle("vis", dentro);
+      if (!dentro) return;
+      const px = ((v3.x + 1) / 2) * w, py = ((1 - v3.y) / 2) * h;
+      x.el.style.transform = "translate(" + px.toFixed(1) + "px," + py.toFixed(1) + "px) " + (x.principal ? "translate(-50%, -100%)" : "translate(-10px, -50%)");
+    });
+  }
+
   // ---------- tornillos que entran girando ----------
   const matMetal = new THREE.MeshStandardMaterial({ color: 0xc3c8d0, metalness: 0.9, roughness: 0.28 });
   const matOscuro = new THREE.MeshStandardMaterial({ color: 0x1b1d22, roughness: 0.6 });
@@ -373,6 +513,8 @@
       if (n === 6) pts.push([(caja.min.x + caja.max.x) / 2, caja.min.z + mz], [(caja.min.x + caja.max.x) / 2, caja.max.z - mz]);
     }
     pts.forEach(([x, z], i) => {
+      if (senales.pasoActual === id)
+        senal(g.localToWorld(new THREE.Vector3(x, y + 0.05, z)), i === 0 ? "Tornillo" : "", { numero: i + 1, retardo: 0.6 + i * 0.15 });
       const t = tornillo();
       t.position.set(x, y + 0.6, z);
       t.visible = false;
@@ -529,6 +671,8 @@
     requestAnimationFrame(bucle);
     const dt = Math.min(0.05, (ahora - ultimo) / 1000 || 0);
     ultimo = ahora;
+    relojSenales += dt;
+    moverSenales();
     calidad(dt);
     if (typeof P !== "undefined")
       Object.keys(conTornillos).forEach((id) => {

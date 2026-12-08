@@ -85,3 +85,32 @@
   boton.textContent = "⌄";
   boton.setAttribute("aria-expanded", "false");
 })();
+
+// En celulares la explicación ocupa media pantalla: al pasar de paso se pliega y deja
+// un aviso «Toca aquí para ver cómo se hace»; al tocarlo se despliega.
+(() => {
+  const panel = document.getElementById("detalle-pieza");
+  const boton = document.getElementById("detalle-toggle");
+  const info = document.getElementById("info");
+  if (!panel || !boton || !info) return;
+  const cabecera = panel.querySelector(".info-panel-header");
+  const titulo = cabecera && cabecera.querySelector("span");
+  const movil = () => window.innerWidth < 700;
+  const pintar = () => {
+    if (!titulo) return;
+    const plegado = panel.classList.contains("collapsed");
+    titulo.textContent = plegado && movil() ? "Toca aquí para ver cómo se hace" : "Información";
+    panel.classList.toggle("aviso-movil", plegado && movil());
+  };
+  boton.addEventListener("click", () => setTimeout(pintar, 0));
+  if (cabecera)
+    cabecera.addEventListener("click", (e) => {
+      if (e.target === boton || !panel.classList.contains("collapsed")) return;
+      boton.click();
+    });
+  new MutationObserver(() => {
+    if (!movil() || panel.classList.contains("collapsed")) return;
+    boton.click();
+  }).observe(info, { childList: true });
+  if (movil() && !panel.classList.contains("collapsed")) boton.click();
+})();

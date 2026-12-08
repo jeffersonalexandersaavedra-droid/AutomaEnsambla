@@ -58,6 +58,82 @@
     return a;
   };
 
+  // ---------- señales: flechas y etiquetas que muestran dónde va cada cosa ----------
+  // Para quien nunca abrió una PC: una flecha naranja señala la pieza del paso y unos
+  // puntos numerados marcan cada tornillo, seguro, cable y pasacables.
+  const estiloSenales = document.createElement("style");
+  estiloSenales.textContent = `
+    #senales { position: fixed; inset: 0; pointer-events: none; z-index: 20; overflow: hidden; }
+    .senal { position: absolute; left: 0; top: 0; opacity: 0; transition: opacity 0.3s; will-change: transform; }
+    .senal.vis { opacity: 1; }
+    .senal-principal { display: flex; flex-direction: column; align-items: center; }
+    .senal-principal .txt { background: #ff6a00; color: #fff; font: 600 13px Poppins, system-ui, sans-serif; padding: 6px 11px; border-radius: 10px; white-space: nowrap; box-shadow: 0 6px 18px rgba(0,0,0,0.35); }
+    .senal-principal .flecha { width: 0; height: 0; margin-top: 3px; border-left: 11px solid transparent; border-right: 11px solid transparent; border-top: 17px solid #ff6a00; filter: drop-shadow(0 3px 4px rgba(0,0,0,0.35)); animation: senalRebote 1s ease-in-out infinite; }
+    .senal-mini { display: flex; align-items: center; gap: 6px; }
+    .senal-mini .punto { flex: none; width: 20px; height: 20px; border-radius: 50%; background: #ff6a00; color: #fff; font: 700 11px system-ui, sans-serif; display: grid; place-items: center; border: 2px solid #fff; animation: senalPulso 1.4s ease-out infinite; }
+    .senal-mini .txt { background: rgba(12,16,24,0.92); color: #ffd2ad; font: 600 11.5px Poppins, system-ui, sans-serif; padding: 3px 8px; border-radius: 7px; border: 1px solid rgba(255,138,31,0.55); white-space: nowrap; }
+    @keyframes senalRebote { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-9px); } }
+    @keyframes senalPulso { 0% { box-shadow: 0 0 0 0 rgba(255,106,0,0.7); } 100% { box-shadow: 0 0 0 11px rgba(255,106,0,0); } }
+    @media (max-width: 700px) {
+      .senal-principal .txt { font-size: 11.5px; padding: 5px 9px; }
+      .senal-mini .txt { font-size: 10.5px; padding: 2px 6px; }
+      .senal-mini .punto { width: 17px; height: 17px; font-size: 10px; }
+    }
+  `;
+  document.head.appendChild(estiloSenales);
+  const capaSenales = document.createElement("div");
+  capaSenales.id = "senales";
+  capaSenales.setAttribute("aria-hidden", "true");
+  document.body.appendChild(capaSenales);
+  let senales = [];
+  let relojSenales = 0;
+  function limpiarSenales(etiqueta) {
+    senales = senales.filter((s) => {
+      if (etiqueta && s.etiqueta !== etiqueta) return true;
+      s.el.remove();
+      return false;
+    });
+  }
+  // pos: punto en coordenadas de la torre (o del mundo si mundo = true)
+  function senal(pos, texto, opciones = {}) {
+    const el = document.createElement("div");
+    if (opciones.principal) {
+      el.className = "senal senal-principal";
+      el.innerHTML = '<span class="txt"></span><span class="flecha"></span>';
+      el.firstChild.textContent = texto;
+    } else {
+      el.className = "senal senal-mini";
+      el.innerHTML = '<span class="punto"></span>' + (texto ? '<span class="txt"></span>' : "");
+      el.firstChild.textContent = opciones.numero || "";
+      if (texto) el.lastChild.textContent = texto;
+    }
+    capaSenales.appendChild(el);
+    const mundo = opciones.mundo ? pos.clone() : T.localToWorld(pos.clone());
+    senales.push({ el, mundo, desde: relojSenales + (opciones.retardo || 0), principal: !!opciones.principal, etiqueta: opciones.etiqueta || "" });
+  }
+  const esPasoActual = (id) => {
+    const i = window.pasoActualMontaje ?? -1;
+    return i >= 0 && PASOS[i] && PASOS[i].p.includes(id);
+  };
+  const proyectado = new THREE.Vector3();
+  function moverSenales() {
+    const oculto = (typeof gal !== "undefined" && gal) || window.introAbierta;
+    capaSenales.style.display = oculto ? "none" : "";
+    if (oculto) return;
+    const w = innerWidth, h = innerHeight;
+    senales.forEach((s) => {
+      proyectado.copy(s.mundo).project(cam);
+      const dentro = relojSenales >= s.desde && proyectado.z < 1 && Math.abs(proyectado.x) < 1.05 && Math.abs(proyectado.y) < 1.05;
+      s.el.classList.toggle("vis", dentro);
+      if (!dentro) return;
+      const x = ((proyectado.x + 1) / 2) * w;
+      const y = ((1 - proyectado.y) / 2) * h;
+      s.el.style.transform = s.principal
+        ? "translate(" + x.toFixed(1) + "px," + y.toFixed(1) + "px) translate(-50%, -100%)"
+        : "translate(" + x.toFixed(1) + "px," + y.toFixed(1) + "px) translate(-10px, -50%)";
+    });
+  }
+
   // ---------- materiales ----------
   const matMetal = new THREE.MeshStandardMaterial({ color: 0xc3c8d0, metalness: 0.9, roughness: 0.28 });
   const matOscuro = new THREE.MeshStandardMaterial({ color: 0x1b1d22, roughness: 0.6 });
@@ -110,8 +186,14 @@
   }
 
   // Coloca tornillos que llegan girando y se aprietan.
-  function atornillar(grupo, puntos, dir, inst, retardo = 0.15) {
+  function atornillar(grupo, puntos, dir, inst, retardo = 0.15, id = "") {
     const q = new THREE.Quaternion().setFromUnitVectors(V(0, -1, 0), dir.clone().normalize());
+    if (id && esPasoActual(id)) {
+      limpiarSenales("postes");
+      puntos.forEach((p, i) =>
+        senal(p.clone().addScaledVector(dir, -0.08), i === 0 ? "Tornillo" : "", { numero: i + 1, retardo: inst ? 0 : retardo + i * 0.18 + 0.5 }),
+      );
+    }
     puntos.forEach((p, i) => {
       const t = tornillo();
       t.quaternion.copy(q);
@@ -166,7 +248,7 @@
       [c.min.y + 0.2, c.max.y - 0.2].forEach((y) =>
         [c.min.z + 0.15, c.max.z - 0.15].forEach((z) => pts.push(V(x, y, z))),
       );
-      atornillar(grupo, pts, V(1, 0, 0), inst);
+      atornillar(grupo, pts, V(1, 0, 0), inst, 0.15, "psu");
     },
     mobo(grupo, inst) {
       const c = cajaLocal(P.mobo);
@@ -174,15 +256,16 @@
       const z = -2.33;
       // solo los agujeros que caen dentro de la placa real
       const dentro = hoyos.filter(([x, y]) => x > c.min.x && x < c.max.x && y > c.min.y && y < c.max.y);
-      atornillar(grupo, dentro.map(([x, y]) => V(x, y, z)), V(0, 0, -1), inst);
+      atornillar(grupo, dentro.map(([x, y]) => V(x, y, z)), V(0, 0, -1), inst, 0.15, "mobo");
     },
     aio(grupo, inst) {
       const cpu = typeof GLBMETA !== "undefined" ? V(...GLBMETA.cpu) : V(-1.77, 6.81, -1.78);
       const z = cpu.z - 0.42;
-      const pts = [V(-0.8, 0.8, 0), V(0.8, 0.8, 0), V(-0.8, -0.8, 0), V(0.8, -0.8, 0)].map((d) =>
+      // en cruz: 1 arriba-izquierda, 2 abajo-derecha, 3 arriba-derecha, 4 abajo-izquierda
+      const pts = [V(-0.8, 0.8, 0), V(0.8, -0.8, 0), V(0.8, 0.8, 0), V(-0.8, -0.8, 0)].map((d) =>
         V(cpu.x + d.x, cpu.y + d.y, z),
       );
-      atornillar(grupo, pts, V(0, 0, -1), inst);
+      atornillar(grupo, pts, V(0, 0, -1), inst, 0.15, "aio");
     },
     ssd(grupo, inst) {
       const c = cajaLocal(P.ssd);
@@ -190,11 +273,11 @@
       const p = largoX
         ? V(c.max.x - 0.05, (c.min.y + c.max.y) / 2, c.max.z + 0.01)
         : V((c.min.x + c.max.x) / 2, c.min.y + 0.05, c.max.z + 0.01);
-      atornillar(grupo, [p], V(0, 0, -1), inst);
+      atornillar(grupo, [p], V(0, 0, -1), inst, 0.15, "ssd");
     },
     gpu(grupo, inst) {
       const c = cajaLocal(P.gpu);
-      atornillar(grupo, [V(-4.47, (c.min.y + c.max.y) / 2, c.max.z - 0.2)], V(1, 0, 0), inst);
+      atornillar(grupo, [V(-4.47, (c.min.y + c.max.y) / 2, c.max.z - 0.2)], V(1, 0, 0), inst, 0.15, "gpu");
     },
     ram(grupo, inst) {
       // Un seguro blanco en cada extremo de cada módulo: empiezan abiertos y se cierran con el clic.
@@ -228,6 +311,8 @@
           pieza.position.set(0, 0, 0.17);
           bisagra.add(pieza);
           grupo.add(bisagra);
+          if (esPasoActual("ram"))
+            senal(V(x, y, -2.0), i === 0 && lado === 1 ? "Seguro (se cierra con «clic»)" : "", { retardo: inst ? 0 : 0.1 });
           const abierto = -lado * 0.75;
           if (inst) return;
           bisagra.rotation.x = abierto;
@@ -236,6 +321,13 @@
       });
     },
     glass(grupo, inst) {
+      if (esPasoActual("glass")) {
+        let n = 0;
+        P.glass.traverse((m) => {
+          if (!m.isMesh || !m.geometry.parameters || m.geometry.parameters.radiusTop !== 0.075) return;
+          senal(m.getWorldPosition(new THREE.Vector3()), n === 0 ? "Tornillo de mano" : "", { mundo: true, numero: ++n, retardo: inst ? 0 : 0.7 });
+        });
+      }
       if (inst) return;
       // los tornillos de mano del panel entran girando
       P.glass.traverse((m) => {
@@ -324,6 +416,10 @@
     }
     conectores.forEach((c) => cables.add(c));
     cables.userData.conectores = conectores;
+    const nombres = ["24 pines (energía de la placa)", "8 pines (energía del procesador)", "Cable de la tarjeta de video"];
+    conectores.forEach((c, i) => senal(c.position.clone().add(V(0, 0, 0.2)), nombres[i], { numero: i + 1, retardo: 1.7 + i * 0.2 }));
+    senal(V(gx, y24, -2.55), "Pasacables de goma", { retardo: 0.4 });
+    senal(V(xE, placa.max.y + 0.45, -2.55), "Pasacables", { retardo: 0.6 });
   }
   function tenderCables(inst) {
     construirCables();
@@ -341,9 +437,54 @@
     conectores.forEach((c, i) => animar(0.3, (k) => c.scale.setScalar(Math.max(0.001, salida(k))), 1.5 + i * 0.15));
   }
 
+  const TEXTO_PRINCIPAL = {
+    psu: "Aquí va la fuente: abajo, al fondo",
+    mobo: "La placa se apoya en los postes dorados",
+    cpu: "El procesador va en el zócalo",
+    aio: "El disipador va encima del procesador",
+    ram: "Ranuras de la memoria RAM",
+    ssd: "Ranura M.2 del SSD",
+    gpu: "La tarjeta va en la ranura larga",
+    glass: "Panel lateral",
+    kb: "Teclado: su cable va al USB del case",
+    mouse: "Mouse: a otro USB del case",
+    mon: "Monitor",
+    spk: "Parlantes, a los lados del monitor",
+  };
+  function centroFinal(id) {
+    const o = P[id];
+    if (!o || !o.parent) return null;
+    const caja = new THREE.Box3().setFromObject(o);
+    if (caja.isEmpty()) return null;
+    // la pieza puede estar todavía lejos (animación de entrada): se usa su lugar final
+    const ahora = o.parent.localToWorld(o.position.clone());
+    const destino = o.parent.localToWorld(o.userData.to.clone());
+    caja.translate(destino.sub(ahora));
+    const c = caja.getCenter(new THREE.Vector3());
+    c.y = caja.max.y;
+    return c;
+  }
+  function senalesDelPaso(p) {
+    limpiarSenales();
+    if (!p || p.end) return;
+    const eco = gama() !== "alta";
+    if (p.p.length) {
+      const id = p.p[0];
+      const c = centroFinal(id);
+      if (c) senal(c, (id === "aio" && !eco ? "La bomba va encima del procesador" : TEXTO_PRINCIPAL[id]) || p.n, { principal: true, mundo: true });
+    } else if (p.voz === "igpu" || p.fig === "igpu") {
+      const cpu = typeof GLBMETA !== "undefined" ? V(...GLBMETA.cpu) : V(-1.77, 6.81, -1.78);
+      senal(cpu.add(V(0, 0, 0.3)), "Los gráficos ya están dentro del procesador", { principal: true });
+    }
+    if (p.k === "psu" && eco) senal(V(-2.83, 0.66, -0.8), "Rejilla: por aquí respira la fuente", { retardo: 0.3 });
+    if (p.k === "mobo" && eco)
+      HOYOS_MATX.forEach(([x, y], i) => senal(V(x, y, -2.5), i === 0 ? "Postes dorados" : "", { etiqueta: "postes", retardo: 0.2 }));
+  }
+
   window.vidaPaso = (p, inst) => {
     indiceCables = PASOS.findIndex((q) => q.k === "cables");
     indiceFinal = PASOS.findIndex((q) => q.end);
+    senalesDelPaso(p);
     if (p && p.k === "cables") tenderCables(inst);
   };
 
@@ -466,7 +607,10 @@
       if (o && !o.visible) e.colocado = false;
       e.grupo.visible = e.colocado && enSuLugar;
     });
+    relojSenales += dt;
     const paso = window.pasoActualMontaje ?? -1;
+    if (paso < 0 && senales.length) limpiarSenales();
+    moverSenales();
     if (cables) cables.visible = indiceCables >= 0 && paso >= indiceCables && P.mobo && P.mobo.visible;
     if (P.psu && P.psu.visible) ocultarMazo();
     // al encender la PC giran los ventiladores
