@@ -1,0 +1,261 @@
+GUION DE AUPER — guía de la Universidad Autónoma del Perú
+============================================================
+Cada frase tiene su MP3 con el mismo nombre en esta carpeta.
+
+bienvenida.mp3
+  ¡Hola! Soy AUPER, tu guía de ensamblaje. Vengo de parte de la Universidad Autónoma del Perú para acompañarte a armar tu computadora, paso a paso. ¿Empezamos?
+
+psu.mp3
+  Empecemos por la fuente de alimentación. Colócala en la parte de abajo del case, con el ventilador mirando hacia la rejilla, y fíjala con sus cuatro tornillos.
+
+mobo.mp3
+  Ahora va la placa madre. Apóyala sobre los separadores, revisa que los puertos encajen atrás y atorníllala con cuidado.
+
+cpu.mp3
+  Sigue el procesador. Levanta la palanca del zócalo, haz coincidir el triangulito dorado con la marca y déjalo caer suavemente, sin presionar. Luego baja la palanca.
+
+aio.mp3
+  Toca enfriar el procesador. Coloca el disipador recto encima, aprieta sus tornillos en cruz y conecta su cable al pin que dice CPU FAN.
+
+ram.mp3
+  Vamos con la memoria RAM. Primero abre los seguros de la ranura. Alinea la muesca del módulo y empuja de los dos lados hasta escuchar el clic.
+
+ssd.mp3
+  Ahora el disco SSD. Mételo inclinado en la ranura M punto dos, bájalo hasta que quede plano y asegúralo con su tornillo.
+
+gpu.mp3
+  Llegó la tarjeta de video. Abre la traba de la ranura más larga, empuja la tarjeta hasta el clic, atorníllala al case y conecta su cable de energía.
+
+cables.mp3
+  Hora de los cables. El más ancho, de veinticuatro pines, va al borde derecho de la placa. El de ocho pines va arriba, para el procesador. Y los cablecitos del frente, en los pines de abajo.
+
+igpu.mp3
+  Aquí no va tarjeta de video. Este procesador ya trae los gráficos dentro del mismo chip, así ahorras dinero y energía. La imagen sale por la placa madre.
+
+mon-placa.mp3
+  Sigue el monitor. Como no hay tarjeta de video, conecta el cable HDMI a la salida de video de la placa madre.
+
+glass.mp3
+  Para cerrar la torre, desliza el panel de vidrio por sus guías y asegúralo con los tornillos de atrás.
+
+kb.mp3
+  Pasemos a los periféricos. Conecta el cable USB del teclado a un puerto del case.
+
+mouse.mp3
+  Ahora el mouse. Conéctalo a otro puerto USB libre.
+
+mon.mp3
+  Sigue el monitor. Conecta el cable de video a la tarjeta gráfica, no a la placa madre. Así aprovechas toda su potencia.
+
+spk.mp3
+  Casi terminamos. Coloca los parlantes a cada lado del monitor y conéctalos a la computadora.
+
+final.mp3
+  ¡Lo lograste! Tu computadora está completa. Conéctala a la corriente y enciéndela. Desde la Universidad Autónoma del Perú, te felicito. ¡Sigue aprendiendo!
+
+encajo.mp3
+  ¡Perfecto, encajó! Vamos con la siguiente pieza.
+
+siguiente.mp3
+  Sigue con el siguiente paso del montaje.
+
+lap-base.mp3
+  Empecemos con el chasis inferior de la laptop. Es la base donde van todos los componentes.
+
+lap-mobo.mp3
+  Coloca la placa base sobre el chasis y fíjala con sus tornillos.
+
+lap-cpu.mp3
+  Ahora el procesador. Alinéalo con su zócalo y verifica que quede bien firme.
+
+lap-ram.mp3
+  Sigue la memoria RAM. Inserta cada módulo inclinado y bájalo hasta que haga clic.
+
+lap-ssd.mp3
+  Coloca el SSD en su ranura M punto dos y asegúralo con el tornillo.
+
+lap-cool.mp3
+  Instala el sistema de enfriamiento sobre el procesador y la tarjeta gráfica, para que no se calienten.
+
+lap-bat.mp3
+  Coloca la batería en la parte delantera del chasis y conecta su cable a la placa.
+
+lap-deck.mp3
+  Ahora cierra la base con la carcasa superior, donde están el teclado y el touchpad.
+
+lap-lid.mp3
+  Por último, une la pantalla con las bisagras y conecta su cable plano.
+
+lap-final.mp3
+  ¡Excelente! Tu laptop está armada y encendida. La Universidad Autónoma del Perú está orgullosa de ti.
+
+quiz-inicio.mp3
+  ¡Hora del quiz! Te acompaño en cada pregunta.
+
+quiz-correcto.mp3
+  ¡Correcto!
+
+quiz-incorrecto.mp3
+  Mmm, no es esa.
+
+quiz-excelente.mp3
+  ¡Excelente! Dominas el ensamblaje de una computadora. La Universidad Autónoma está orgullosa de ti.
+
+quiz-bien.mp3
+  ¡Muy bien! Repasa las preguntas que fallaste y la próxima será perfecta.
+
+quiz-practica.mp3
+  Sigue practicando. Arma la computadora otra vez con calma y vuelve a intentarlo. ¡Tú puedes!
+
+quiz-q1.mp3
+  ¿Qué pieza convierte la corriente de la pared en la energía que usa cada componente?
+
+quiz-q1-bien.mp3
+  La fuente transforma la corriente de la pared en voltajes seguros y los reparte por sus cables. Sin ella, nada enciende.
+
+quiz-q1-mal1.mp3
+  La placa madre reparte las señales y la energía, pero no la produce: la recibe de la fuente.
+
+quiz-q1-mal2.mp3
+  La tarjeta de video procesa imágenes; ella misma necesita energía de la fuente.
+
+quiz-q1-mal3.mp3
+  La RAM guarda datos temporales; no tiene nada que ver con la corriente de la pared.
+
+quiz-q2.mp3
+  ¿Cuál es el «cerebro» de la computadora?
+
+quiz-q2-bien.mp3
+  El procesador ejecuta las instrucciones de todos los programas y hace los cálculos. Por eso se le llama el cerebro.
+
+quiz-q2-mal1.mp3
+  La RAM es como una mesa de trabajo: guarda lo que el cerebro está usando, pero no piensa.
+
+quiz-q2-mal2.mp3
+  El SSD es como un armario: guarda archivos para siempre, pero no hace cálculos.
+
+quiz-q2-mal3.mp3
+  La placa madre es como el sistema nervioso: conecta todo, pero no toma decisiones.
+
+quiz-q3.mp3
+  ¿Qué pasa con los datos de la memoria RAM cuando apagas el equipo?
+
+quiz-q3-bien.mp3
+  La RAM necesita electricidad para recordar. Al apagar, se vacía; por eso los archivos se guardan en el SSD.
+
+quiz-q3-mal1.mp3
+  Eso hace el SSD. La RAM es temporal y pierde todo sin corriente.
+
+quiz-q3-mal2.mp3
+  La tarjeta de video no guarda los datos de la RAM al apagar.
+
+quiz-q3-mal3.mp3
+  La fuente solo da energía; no guarda ningún dato.
+
+quiz-q4.mp3
+  ¿Qué pieza guarda para siempre el sistema operativo y tus archivos?
+
+quiz-q4-bien.mp3
+  El SSD guarda los datos aunque apagues el equipo, y los entrega muy rápido porque no tiene partes que se muevan.
+
+quiz-q4-mal1.mp3
+  La RAM es rápida pero temporal: se borra al apagar.
+
+quiz-q4-mal2.mp3
+  El procesador hace cálculos; no guarda tus archivos.
+
+quiz-q4-mal3.mp3
+  El disipador solo enfría el procesador.
+
+quiz-q5.mp3
+  ¿Para qué sirve el disipador o la refrigeración líquida?
+
+quiz-q5-bien.mp3
+  El procesador se calienta mucho al trabajar. El disipador absorbe ese calor y el ventilador lo saca del equipo para que no se dañe ni se ponga lento.
+
+quiz-q5-mal1.mp3
+  Guardar archivos es trabajo del SSD.
+
+quiz-q5-mal2.mp3
+  La energía viene de la fuente de alimentación.
+
+quiz-q5-mal3.mp3
+  La imagen depende de los gráficos, no del disipador.
+
+quiz-q6.mp3
+  Antes de poner la memoria RAM, ¿qué debes hacer?
+
+quiz-q6-bien.mp3
+  Las ranuras tienen seguros a los lados. Se abren, se alinea la muesca y se empuja hasta oír el clic, y los seguros se cierran solos.
+
+quiz-q6-mal1.mp3
+  La pasta térmica va entre el procesador y el disipador, no en la RAM.
+
+quiz-q6-mal2.mp3
+  La RAM no lleva tornillos: la sujetan los seguros.
+
+quiz-q6-mal3.mp3
+  La RAM recibe energía por la misma ranura; no lleva cables.
+
+quiz-q7.mp3
+  En las computadoras de gama media y baja de este simulador, ¿por qué no hay tarjeta de video?
+
+quiz-q7-bien.mp3
+  Estos procesadores tienen gráficos dentro del mismo chip. Para estudiar, programar y jugar títulos populares bastan, y ahorras dinero y energía.
+
+quiz-q7-mal1.mp3
+  Sí se puede: el monitor se conecta a la salida HDMI de la placa madre.
+
+quiz-q7-mal2.mp3
+  La fuente no es el motivo: simplemente no hace falta una tarjeta.
+
+quiz-q7-mal3.mp3
+  Sí muestran imagen: la generan los gráficos integrados del procesador.
+
+quiz-q8.mp3
+  ¿Por qué conviene poner la RAM en dos módulos y no en uno solo?
+
+quiz-q8-bien.mp3
+  Con dos módulos, el procesador lee y escribe por dos caminos a la vez. Eso acelera todo, y sobre todo los gráficos integrados.
+
+quiz-q8-mal1.mp3
+  El consumo es casi el mismo; la ventaja es la velocidad.
+
+quiz-q8-mal2.mp3
+  Un módulo sí entra, pero trabajaría en un solo canal, más lento.
+
+quiz-q8-mal3.mp3
+  Puede verse bien, pero la razón real es el doble canal.
+
+quiz-q9.mp3
+  ¿Dónde va el cable más ancho de la fuente, el de 24 pines?
+
+quiz-q9-bien.mp3
+  El cable de 24 pines da la energía principal a la placa. Su conector está en el borde derecho y se empuja hasta oír el clic.
+
+quiz-q9-mal1.mp3
+  La tarjeta de video usa su propio cable de 8 o 16 pines.
+
+quiz-q9-mal2.mp3
+  El procesador usa el cable de 8 pines, arriba a la izquierda.
+
+quiz-q9-mal3.mp3
+  El monitor tiene su propio cable de corriente; no usa cables de la fuente.
+
+quiz-q10.mp3
+  Si la computadora tiene tarjeta de video, ¿dónde se conecta el cable del monitor?
+
+quiz-q10-bien.mp3
+  La tarjeta de video genera la imagen. Si conectas el monitor a la placa madre, no usarías su potencia.
+
+quiz-q10-mal1.mp3
+  Eso solo se hace cuando no hay tarjeta de video, como en la gama media y baja.
+
+quiz-q10-mal2.mp3
+  La fuente da energía; no tiene salidas de imagen.
+
+quiz-q10-mal3.mp3
+  El teclado solo envía lo que escribes; no muestra imagen.
+
+lap-bienvenida.mp3
+  ¡Hola! Soy AUPER, de la Universidad Autónoma del Perú. Hoy vamos a abrir una laptop y armarla por dentro, pieza por pieza. Toca «Siguiente» y empezamos.

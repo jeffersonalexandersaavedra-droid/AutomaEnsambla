@@ -1,0 +1,17 @@
+# Cabeceras para Cloudflare Pages (este archivo se copia tal cual a dist/).
+# Scripts y modelos llevan ?v=versión en la URL: se guardan mucho tiempo en caché.
+/js/*
+  Cache-Control: public, max-age=31536000
+/models/*
+  Cache-Control: public, max-age=31536000
+/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+/audio/*
+  Cache-Control: public, max-age=604800
+/images/*
+  Cache-Control: public, max-age=604800
+/video/*
+  Cache-Control: public, max-age=604800
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin

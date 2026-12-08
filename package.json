@@ -1,0 +1,16 @@
+{
+  "name": "simulador-ensamblaje-3d",
+  "private": true,
+  "version": "2.0.0",
+  "description": "Simulador de ensamblaje de PC en 3D — Grupo 2, Universidad Nacional de Cañete",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node --test tests/componentes.test.cjs"
+  },
+  "devDependencies": {
+    "vite": "^7.0.0"
+  }
+}
