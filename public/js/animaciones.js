@@ -14,7 +14,8 @@ function calidadAdaptable(dt) {
   tiempoFps = 0;
   if (fps >= 42 || nivelCalidad >= 4) return;
   nivelCalidad++;
-  if (nivelCalidad >= 2) {
+  // En celulares la resolución no cambia en plena sesión (cada cambio borra la pantalla).
+  if (nivelCalidad >= 2 && !window.ES_MOVIL) {
     const actual = R.getPixelRatio();
     const nuevo = Math.max(0.75, actual - 0.25);
     if (nuevo < actual) {

@@ -105,6 +105,9 @@
       #sky-sticker .sky-bubble { left: 74px; top: 0; width: calc(100vw - 92px); max-width: none; font-size: 12px; padding: 8px 10px; }
       #sky-sticker.izquierda .sky-bubble { left: 74px; right: auto; }
       #sky-sticker .sky-menu { left: 0; top: 66px; }
+      /* filtros y animaciones encima del 3D hacen parpadear la pantalla en celulares */
+      #sky-sticker .sky-figure, #sky-sticker .sky-figure.speaking { filter: none !important; animation: none !important; }
+      #sky-sticker .sky-figure.speaking { border-color: #ff8a1f; box-shadow: 0 0 0 2px rgba(255, 138, 31, 0.6); }
     }`;
   STYLE.textContent += `
     :root {

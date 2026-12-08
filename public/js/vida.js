@@ -78,6 +78,8 @@
       .senal-principal .txt { font-size: 11.5px; padding: 5px 9px; }
       .senal-mini .txt { font-size: 10.5px; padding: 2px 6px; }
       .senal-mini .punto { width: 17px; height: 17px; font-size: 10px; }
+      .senal-mini .punto { animation: none; box-shadow: 0 0 0 3px rgba(255,106,0,0.45); }
+      .senal-principal .flecha { filter: none; }
     }
   `;
   document.head.appendChild(estiloSenales);
@@ -555,7 +557,7 @@
     raiz.remove(muestras);
     // un cuadro normal de prueba compila también los pasos del resplandor (bloom)
     try {
-      if (typeof comp !== "undefined" && typeof bloom !== "undefined") {
+      if (typeof comp !== "undefined" && typeof bloom !== "undefined" && !window.ES_MOVIL) {
         const antes = bloom.enabled;
         bloom.enabled = true;
         comp.render();

@@ -69,6 +69,8 @@
       @keyframes avisoMovil { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
       .senal-principal .txt { font-size: 11.5px; padding: 5px 9px; }
       .senal-mini .txt { font-size: 10.5px; }
+      .senal-mini .punto { animation: none; box-shadow: 0 0 0 3px rgba(255,106,0,0.45); }
+      .senal-principal .flecha { filter: none; }
       #ajustes-btn { top: 10px; right: 10px; width: 40px; height: 40px; }
       #ajustes { top: 58px; }
       #mod .card { padding: 16px 14px 12px; }
@@ -657,7 +659,7 @@
     if (fps >= 42 || nivel >= 4) return;
     nivel++;
     if (resplandor) resplandor.enabled = false;
-    if (nivel >= 2) {
+    if (nivel >= 2 && !esMovil) {
       const nuevo = Math.max(0.75, R.getPixelRatio() - 0.25);
       R.setPixelRatio(nuevo);
       dispatchEvent(new Event("resize"));

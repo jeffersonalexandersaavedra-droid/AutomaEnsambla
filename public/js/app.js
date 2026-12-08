@@ -9,8 +9,14 @@ R.setPixelRatio(Math.min(devicePixelRatio, window.ES_MOVIL ? 1.25 : 1.75));
 const S = new THREE.Scene();
 S.background = new THREE.Color(0x04060b);
 S.fog = new THREE.Fog(0x04060b, 35, 80);
-// near 0.5: más precisión de profundidad (evita parpadeos en celulares)
-const cam = new THREE.PerspectiveCamera(42, 1, 0.5, 200);
+// near alto = más precisión de profundidad: en celulares (búfer de 16 bits) evita que
+// superficies muy juntas «peleen» y parpadeen.
+const cam = new THREE.PerspectiveCamera(
+  42,
+  1,
+  matchMedia("(pointer: coarse)").matches || Math.min(innerWidth, innerHeight) < 700 ? 1 : 0.5,
+  200,
+);
 const centroCamaraInicio = new THREE.Vector3(-9, 4.6, 0);
 const direccionCamaraInicio = new THREE.Vector3(7, 3, 21).normalize();
 const ctl = new THREE.OrbitControls(cam, cv);
@@ -3001,8 +3007,19 @@ window.addEventListener("pointercancel", () => {
 cv.addEventListener("pointerleave", (e) => {
   if (e.pointerType !== "touch" && !detalleTactil) limpiarHover();
 });
+// En celulares la barra del navegador aparece y desaparece y cambia el alto de la ventana:
+// redimensionar el lienzo en cada cambio lo borra y se ve un parpadeo negro. Si solo cambió
+// un poco el alto, el lienzo se estira por CSS y no se toca.
+let tamanoPrevio = { w: 0, h: 0 };
 function resize() {
-  R.setSize(innerWidth, innerHeight);
+  if (
+    window.ES_MOVIL &&
+    tamanoPrevio.w === innerWidth &&
+    Math.abs(tamanoPrevio.h - innerHeight) < 220
+  )
+    return;
+  tamanoPrevio = { w: innerWidth, h: innerHeight };
+  R.setSize(innerWidth, innerHeight, false);
   comp.setSize(innerWidth, innerHeight);
   cam.aspect = gcam.aspect = innerWidth / innerHeight;
   cam.fov = gcam.fov =

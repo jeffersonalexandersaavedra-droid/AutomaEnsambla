@@ -59,6 +59,13 @@
         o.material.userData.oscurecido = true;
         o.material.color.multiplyScalar(/piso/i.test(nombre) ? 0.62 : 0.74);
       }
+      // las superficies grandes ceden en profundidad a lo que está pegado sobre ellas
+      // (franjas, cuadros, zócalos): así no parpadean en celulares
+      if (/pared|piso|techo/i.test(nombre)) {
+        o.material.polygonOffset = true;
+        o.material.polygonOffsetFactor = 2;
+        o.material.polygonOffsetUnits = 2;
+      }
       // menos reflejo del entorno: el aula no debe verse lavada
       o.material.envMapIntensity = /pared/i.test(nombre) ? 0.12 : 0.3;
       if (/pared/i.test(nombre)) o.material.color.multiplyScalar(0.9);
@@ -111,7 +118,11 @@
   }
   function decorarParedTrasera() {
     const Z = 39.75;
-    const mate = (opc) => new THREE.MeshStandardMaterial(Object.assign({ roughness: 0.9, metalness: 0, envMapIntensity: 0.15 }, opc));
+    // polygonOffset negativo: las placas pegadas a la pared siempre quedan delante (sin parpadeo)
+    const mate = (opc) =>
+      new THREE.MeshStandardMaterial(
+        Object.assign({ roughness: 0.9, metalness: 0, envMapIntensity: 0.15, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }, opc),
+      );
     // zócalo gris y franja naranja
     placa(100, 6.4, mate({ color: 0x6f7682 }), 0, -1.75, Z);
     placa(100, 0.55, mate({ color: 0xff6a00, emissive: 0x401000 }), 0, 1.7, Z - 0.02);
