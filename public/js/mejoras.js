@@ -190,7 +190,7 @@
         tarjeta(siguienteIcono, "1. Toca «Siguiente»", "Cada vez que lo tocas, se pone una pieza nueva.") +
         tarjeta(globo, "2. Lee y mira el dibujo", "AUPER te dice qué hacer y el dibujo te muestra cómo.") +
         tarjeta(raton, "3. Mira desde todos lados", "Arrastra con el mouse (o el dedo) para girar. La rueda acerca y aleja.") +
-        tarjeta(ICONOS.engranaje, "4. El engranaje", "Arriba a la derecha: elige gama baja, media o alta, prende la voz de AUPER y más.") +
+        tarjeta(ICONOS.engranaje, "4. El engranaje", "Arriba a la derecha: elige gama baja, media o alta, silencia o prende la voz de AUPER y más.") +
         tarjeta(ICONOS.gorro, "5. Al final, el quiz", "Responde 10 preguntas. AUPER te explica por qué cada respuesta está bien o mal.") +
         "</div>" +
         '<div class="bt"><button id="ok1">¡Entendido!</button></div>',

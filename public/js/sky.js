@@ -372,7 +372,8 @@
 
   const state = {
     // Por defecto AUPER solo muestra texto; la voz se activa con el botón.
-    voiceEnabled: readStorage("auper.voz", false) === true,
+    // AUPER habla por defecto; quien quiera puede silenciarlo (se recuerda su elección).
+    voiceEnabled: readStorage("auper.voz", true) !== false,
     subtitles: true,
     hidden: false,
     speaking: false,

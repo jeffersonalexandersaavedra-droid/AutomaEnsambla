@@ -62,7 +62,7 @@
     if (window.cambiarPiezasGama) window.cambiarPiezasGama(gama);
   };
 
-  // Voz de AUPER (por defecto apagada)
+  // Voz de AUPER (por defecto prendida; se puede silenciar)
   const botonVoz = $("auper-voz");
   const pintarVoz = (activa) => {
     botonVoz.textContent = activa ? "Sí" : "No";

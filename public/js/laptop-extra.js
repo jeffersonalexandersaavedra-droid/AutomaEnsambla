@@ -81,7 +81,7 @@
       '<div class="ajuste"><span>Voz de AUPER</span><button id="auper-voz" class="interruptor" type="button" aria-pressed="false">No</button></div>' +
       '<div class="ajuste"><span>Mostrar el aula</span><button id="laboratorio-toggle" class="interruptor" type="button" aria-pressed="true">Sí</button></div>' +
       '<div class="ajuste"><span>Ayuda</span><button id="aj-ayuda" class="interruptor" type="button">Ver</button></div>' +
-      '<p class="ajuste-nota">La voz de AUPER viene apagada: actívala aquí si quieres escucharla.</p>' +
+      '<p class="ajuste-nota">AUPER habla al empezar. Si prefieres solo texto, apágala aquí o con el parlante junto a AUPER.</p>' +
       "</div>",
   );
   const panelAjustes = $("ajustes");
@@ -140,7 +140,7 @@
         tarjeta(ICON.pieza, "1. Toca «Siguiente»", "Cada vez que lo tocas, entra una pieza nueva de la laptop.") +
         tarjeta(ICON.libro, "2. Lee los pasos", "A la derecha verás qué hacer, paso por paso. AUPER te lo explica.") +
         tarjeta(ICON.mano, "3. Mira desde todos lados", "Arrastra con el mouse (o el dedo) para girar. La rueda acerca y aleja.") +
-        tarjeta(ICON.engranaje, "4. El engranaje", "Arriba a la derecha: prende la voz de AUPER o esconde el aula.") +
+        tarjeta(ICON.engranaje, "4. El engranaje", "Arriba a la derecha: silencia la voz de AUPER o esconde el aula.") +
         tarjeta(ICON.gorro, "5. Al final, el quiz", "Responde 10 preguntas. AUPER te explica por qué cada respuesta está bien o mal.") +
         "</div>" +
         '<div class="bt"><button id="ok1">¡Entendido!</button></div>',

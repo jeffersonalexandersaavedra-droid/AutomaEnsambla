@@ -35,7 +35,7 @@ Guía AUPER: modelada en Blender para este proyecto.
 ## Novedades
 - Gamas baja, media y alta con piezas e instrucciones propias.
 - Instrucciones paso a paso con dibujos y paso de conexión de cables.
-- AUPER: guía de la Universidad Autónoma del Perú; solo texto por defecto, voz opcional.
+- AUPER: guía de la Universidad Autónoma del Perú; habla por defecto y se puede silenciar (parlante junto a AUPER o engranaje).
 - Configuración en el engranaje (arriba a la derecha).
 - Cases propios por gama (media y baja) modelados en Blender: rejilla bajo la fuente, postes de bronce, pasacables de goma, huecos traseros reales.
 - Armado animado: cada pieza se acerca, se alinea y encaja; los tornillos entran girando, los seguros de la RAM se cierran, los cables se tienden y los ventiladores giran al encender.
